@@ -49,17 +49,27 @@ shows its names but nothing in the `Prep` column and the columns after it.
 The sheet is built for 10× CutSmart. It does not read the Buffer column; the
 script warns for an enzyme whose Buffer is not `CutSmart`.
 
-### PCR: the insert
+### PCR: the inserts and the backbone
 
-One PCR per line that has a first primer (`oligo1`), including continuation rows.
+Insert list (rows 55-66): one PCR per line that has a first primer (`oligo1`),
+including continuation rows.
+
+Backbone list (rows 71-82): a backbone prepared by PCR, which the `RE` sheet marks
+`PCR` because `re1` is not in `RElist`. Its two primers are `re1` and `re2`, its
+template is `backbone`, and its product length is `backbone_length`. Rows with the
+same template and primer pair share one tube: the first is counted, and the later
+ones are marked `"` and not counted.
+
+The PCR tubes (`C6`) are the insert PCRs plus the backbone PCRs, and the number of
+mixes is that plus two.
 
 - Template solution (1/5 dilution): 2 µL template DNA and 8 µL water, per template.
 - Primer solution (100 µM to 10 µM): 2 µL primer and 18 µL water, per primer.
 - PCR mix per tube: 21 µL water, 25 µL KOD One, 1.5 µL of each primer, 1 µL of the
-  diluted template. The number of mixes is the number of PCRs plus two.
+  diluted template. The number of mixes is the number of PCR tubes plus two.
 - Cycling: 98 °C 2 min; 40 cycles of 98 °C 10 s, 55 °C 5 s, 68 °C for the
   extension time; hold at 4 °C. The extension time is 5 s per kb of the longest
-  product (`insert_length`), at least 5 s.
+  product of both lists (`insert_length` and `backbone_length`), at least 5 s.
 - DpnI: 5.5 µL 10×FD buffer and 1 µL DpnI per PCR, added to the finished PCR, 37 °C
   for 15 min then 80 °C for 5 min. These two volumes are for a FastDigest-type
   DpnI.
@@ -80,10 +90,11 @@ headings "final 20 uL" and "final 10 uL" are the author's labels and do not matc
 
 `B1` of the sheet says "Insert : backbone ratio = 2 : 1", and `E3` shows a
 backbone amount that is half of `C3` for up to three inserts, but no volume reads
-`E3`. `E3`, `G2` and `G3` are displayed totals computed from `A8`, which counts
-the rows of the most common sub (blank rows count 1, 2, 3 … in the same column, so
-`A8` can also pick up a coincidence when the subs do not start at 1). To use a 2 : 1
-ratio, change the formulas in `G25:G36`.
+`E3`. `E3`, `G2` and `G3` are displayed totals computed from `A8`, which is the number
+of rows of the most common sub: 1 when no sub has more than one row. Column `L`
+holds the sub number of each row; a blank row is given a number from 101 up, so it
+never repeats a real Sub. No. (two digits). To use a 2 : 1 ratio, change the
+formulas in `G25:G36`.
 
 ### TF: the transformation
 

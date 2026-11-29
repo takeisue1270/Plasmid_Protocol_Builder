@@ -23,7 +23,7 @@ see [`docs/design-table.md`](docs/design-table.md)).
 
 | workbook | sheets |
 | --- | --- |
-| HiFi (`*.HiFi.TF.xlsx`) | `RElist` enzyme table · `Data` · `RE` backbone digestion · `PCR` insert PCR and DpnI · `HiFi` assembly mix · `TF` transformation |
+| HiFi (`*.HiFi.TF.xlsx`) | `RElist` enzyme table · `Data` · `RE` backbone digestion · `PCR` insert and backbone PCR, and DpnI · `HiFi` assembly mix · `TF` transformation |
 | GGA (`*.GGA.TF.xlsx`) | `Data` · `Anneal` oligo phosphorylation and annealing · `GGA` ligation mixes · `TF` transformation |
 
 [`docs/method.md`](docs/method.md) states what each sheet computes.
@@ -92,6 +92,10 @@ rules for continuation rows, and a worked example.
 | HiFi, in addition | `re2`, `backbone_length`, `template`, `insert_length` |
 | optional | `project_no` (needed through `--project` when the table has none), `method` (`HiFi` or `GGA`; HiFi when absent) |
 
+If two blocks of a project workbook carry the same Project No., the script stops
+and names both. Give one a Project No. of its own, or copy the block you want to a
+sheet of its own and pass `--sheet`.
+
 ## Options
 
 | option | meaning |
@@ -156,7 +160,7 @@ nothing else.
 | `config.json` | column map, per-method settings, the notes written into the templates |
 | `examples/design_table.csv` | a synthetic example |
 | `docs/` | how the sheets compute; the design-table format; what the template comments say |
-| `tests/` | offline tests; no Excel, no network |
+| `tests/` | offline tests; no Excel, no network (two tests recalculate a workbook in LibreOffice when it is installed, and are skipped otherwise) |
 
 ## What leaves your machine
 

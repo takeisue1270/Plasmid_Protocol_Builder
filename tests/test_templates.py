@@ -114,6 +114,48 @@ def test_hifi_insert_count_survives_a_table_without_repeated_subs():
     assert ws["A8"].value == "=MAX(1,COUNTIF(L9:L20,MAX(1,IFERROR(MODE(L9:L20),1))))"
 
 
+def test_hifi_backbone_pcr_list_reads_the_rows_the_re_sheet_marks_pcr():
+    ws = openpyxl.load_workbook(TEMPLATES["HiFi"])["PCR"]
+    for i in range(12):                       # Data rows 2-13, RE rows 14-25, list rows 71-82
+        r, d, re_row = 71 + i, 2 + i, 14 + i
+        assert f'RE!$F${re_row}<>"PCR"' in ws[f"A{r}"].value
+        assert f"Data!H{d}" in ws[f"A{r}"].value
+        assert ws[f"D{r}"].value == f'=IF($A{r}="","",Data!H{d})'       # re1: the first primer
+        assert ws[f"E{r}"].value == f'=IF($A{r}="","",Data!I{d})'       # re2: the second primer
+        assert ws[f"F{r}"].value == f'=IF($A{r}="","",Data!J{d}&"")'    # backbone: the template
+        assert ws[f"G{r}"].value == f'=IF($A{r}<>"□","",IF(Data!L{d}="","",Data!L{d}))'
+    assert ws["B69"].value == "Backbone PCR list"
+
+
+def test_hifi_pcr_tubes_and_extension_time_count_both_lists():
+    ws = openpyxl.load_workbook(TEMPLATES["HiFi"])["PCR"]
+    assert ws["C6"].value == '=COUNTIF($A$55:$A$66,"□")+COUNTIF($A$71:$A$82,"□")'
+    assert ws["C8"].value == "=IF($C$6=0,0,MAX($G$55:$G$66,$G$71:$G$82))"
+    assert ws["C9"].value == '=IF($C$8=0,"",MAX(5,ROUNDUP($C$8/1000*5,0)))'
+    # a backbone row is timed by the same 5 s/kb rule as an insert row
+    assert ws["H71"].value.endswith("MAX(5,ROUNDUP(G71/1000*5,0)))")
+    assert ws["H55"].value.endswith("MAX(5,ROUNDUP(G55/1000*5,0)))")
+    assert "$A$71:$A$82" in ws["B10"].value and "$G$71:$G$82" in ws["B10"].value
+
+
+def test_hifi_blank_rows_get_sub_numbers_no_real_sub_can_have():
+    ws = openpyxl.load_workbook(TEMPLATES["HiFi"])["HiFi"]
+    offsets = set()
+    for r in range(9, 21):
+        m = re.fullmatch(rf"=IF\(A{r}>0,A{r},ROW\(A{r}\)-ROW\(\$A\$8\)\+(\d+)\)", ws[f"L{r}"].value)
+        assert m, (r, ws[f"L{r}"].value)
+        offsets.add(int(m.group(1)))
+    # Sub. No. is a two-digit number, so every dummy number (offset + 1 or more) is above it
+    assert len(offsets) == 1 and offsets.pop() + 1 > 99
+
+
+def test_hifi_has_no_conditional_format_on_the_template_name_prefix():
+    ws = openpyxl.load_workbook(TEMPLATES["HiFi"])["Data"]
+    assert not any(str(k.sqref) == "R2:R4" for k in ws.conditional_formatting._cf_rules)
+    assert not any('"V"' in str(f) for rules in ws.conditional_formatting._cf_rules.values()
+                   for rule in rules for f in rule.formula or [])
+
+
 def test_hifi_blank_re2_stays_blank():
     ws = openpyxl.load_workbook(TEMPLATES["HiFi"])["RE"]
     assert ws["E14"].value == '=IF(Data!C2="","",IF(Data!I2="","",Data!I2))'

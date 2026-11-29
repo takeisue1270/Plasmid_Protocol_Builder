@@ -75,7 +75,6 @@ Data!AG1	numfmt	@
 Data!A2:A4 H2:L4 S2:AG4	cf	expression|$C2=""|3
 Data!A2:AG4	cf	expression|COUNTA($W2)=1|1
 Data!H2:I4 K2:L4 O2:P4 R2:R4	cf	expression|$D2="GGA"|2
-Data!R2:R4	cf	expression|LEFT($O2,1)<>"V"|4
 RE!A1	formula	=TODAY()
 RE!A1	numfmt	yyyy/mm/dd
 RE!C1	value	Cloning with HiFi assembly
@@ -334,24 +333,25 @@ RE!B41	value	(checkpoint) Can be stored at -30°C
 PCR!A1	formula	=TODAY()
 PCR!A1	numfmt	yyyy/mm/dd
 PCR!C1	value	Cloning with HiFi assembly
-PCR!A3	value	2. PCR of the insert
+PCR!A3	value	2. PCR of the inserts and the backbone
 PCR!A4	value	□
 PCR!B4	value	Thaw KOD One, the primers and the templates at room temperature
 PCR!B6	value	PCR tubes
-PCR!C6	formula	=COUNTIF($A$55:$A$66,"□")
+PCR!C6	formula	=COUNTIF($A$55:$A$66,"□")+COUNTIF($A$71:$A$82,"□")
 PCR!D6	value	tubes
+PCR!E6	formula	="(insert tubes "&COUNTIF($A$55:$A$66,"□")&" + backbone tubes "&COUNTIF($A$71:$A$82,"□")&")"
 PCR!B7	value	Mix tubes to prepare
 PCR!C7	formula	=IF($C$6=0,0,$C$6+2)
 PCR!D7	value	tubes
 PCR!E7	value	(PCR tubes + 2)
 PCR!B8	value	Longest product
-PCR!C8	formula	=IF($C$6=0,0,MAX($G$55:$G$66))
+PCR!C8	formula	=IF($C$6=0,0,MAX($G$55:$G$66,$G$71:$G$82))
 PCR!D8	value	bp
 PCR!B9	value	Extension time
 PCR!C9	formula	=IF($C$8=0,"",MAX(5,ROUNDUP($C$8/1000*5,0)))
 PCR!D9	value	sec
 PCR!E9	value	KOD One 5 sec/kb, set by the longest product
-PCR!B10	formula	=IF(COUNTIFS($A$55:$A$66,"□",$G$55:$G$66,"")=0,"","Note: some rows have an empty Length (bp). The extension time is calculated from the filled rows only.")
+PCR!B10	formula	=IF(COUNTIFS($A$55:$A$66,"□",$G$55:$G$66,"")+COUNTIFS($A$71:$A$82,"□",$G$71:$G$82,"")=0,"","Note: some rows have an empty Length (bp). The extension time is calculated from the filled rows only.")
 PCR!B12	value	• Template solution (1/5 dilution, per template)
 PCR!B13	value	Reagent
 PCR!C13	value	Final
@@ -492,7 +492,7 @@ PCR!D50	formula	=D48+SUM(D49:D49)
 PCR!D50	numfmt	0.0
 PCR!F50	value	uL
 PCR!B51	value	37°C 15 min  →  80°C 5 min
-PCR!B53	value	PCR list
+PCR!B53	value	Insert PCR list
 PCR!B54	value	Sub. No.
 PCR!C54	value	Plasmid name
 PCR!D54	value	Primer 1
@@ -596,6 +596,161 @@ PCR!E66	formula	=IF(Data!M13="","",Data!N13)
 PCR!F66	formula	=IF(Data!M13="","",Data!O13&"")
 PCR!G66	formula	=IF(Data!M13="","",IF(Data!P13="","",Data!P13))
 PCR!H66	formula	=IF(OR(Data!M13="",G66=""),"",MAX(5,ROUNDUP(G66/1000*5,0)))
+PCR!B69	value	Backbone PCR list
+PCR!C69	value	Rows with the same combination share a color. One tube is enough, so the second and later rows are marked " and are not counted.
+PCR!B70	value	Sub. No.
+PCR!C70	value	Plasmid name
+PCR!D70	value	Primer 1
+PCR!E70	value	Primer 2
+PCR!F70	value	Template
+PCR!G70	value	Length (bp)
+PCR!H70	value	Extension time (sec)
+PCR!I70	value	Notes
+PCR!A71	formula	=IF(OR(Data!H2="",RE!$F$14<>"PCR"),"",IF(SUMPRODUCT((Data!$J$2:$J2&"|"&Data!$H$2:$H2&"|"&Data!$I$2:$I2=Data!J2&"|"&Data!H2&"|"&Data!I2)*1)>1,"""","□"))
+PCR!B71	formula	=IF($A71="","",Data!C2)
+PCR!C71	formula	=IF($A71="","",Data!G2&"")
+PCR!D71	formula	=IF($A71="","",Data!H2)
+PCR!E71	formula	=IF($A71="","",Data!I2)
+PCR!F71	formula	=IF($A71="","",Data!J2&"")
+PCR!G71	formula	=IF($A71<>"□","",IF(Data!L2="","",Data!L2))
+PCR!H71	formula	=IF(OR($A71<>"□",G71=""),"",MAX(5,ROUNDUP(G71/1000*5,0)))
+PCR!I71	formula	=IF($A71="""","Duplicate: the same PCR as the row of the same color (one tube is enough)","")
+PCR!J71	formula	=IF($A71="","",Data!J2&"|"&Data!H2&"|"&Data!I2)
+PCR!K71	formula	=IF($J71="","",IF(COUNTIF($J$71:$J$82,$J71)<=1,"",MATCH($J71,$J$71:$J$82,0)))
+PCR!A72	formula	=IF(OR(Data!H3="",RE!$F$15<>"PCR"),"",IF(SUMPRODUCT((Data!$J$2:$J3&"|"&Data!$H$2:$H3&"|"&Data!$I$2:$I3=Data!J3&"|"&Data!H3&"|"&Data!I3)*1)>1,"""","□"))
+PCR!B72	formula	=IF($A72="","",Data!C3)
+PCR!C72	formula	=IF($A72="","",Data!G3&"")
+PCR!D72	formula	=IF($A72="","",Data!H3)
+PCR!E72	formula	=IF($A72="","",Data!I3)
+PCR!F72	formula	=IF($A72="","",Data!J3&"")
+PCR!G72	formula	=IF($A72<>"□","",IF(Data!L3="","",Data!L3))
+PCR!H72	formula	=IF(OR($A72<>"□",G72=""),"",MAX(5,ROUNDUP(G72/1000*5,0)))
+PCR!I72	formula	=IF($A72="""","Duplicate: the same PCR as the row of the same color (one tube is enough)","")
+PCR!J72	formula	=IF($A72="","",Data!J3&"|"&Data!H3&"|"&Data!I3)
+PCR!K72	formula	=IF($J72="","",IF(COUNTIF($J$71:$J$82,$J72)<=1,"",MATCH($J72,$J$71:$J$82,0)))
+PCR!A73	formula	=IF(OR(Data!H4="",RE!$F$16<>"PCR"),"",IF(SUMPRODUCT((Data!$J$2:$J4&"|"&Data!$H$2:$H4&"|"&Data!$I$2:$I4=Data!J4&"|"&Data!H4&"|"&Data!I4)*1)>1,"""","□"))
+PCR!B73	formula	=IF($A73="","",Data!C4)
+PCR!C73	formula	=IF($A73="","",Data!G4&"")
+PCR!D73	formula	=IF($A73="","",Data!H4)
+PCR!E73	formula	=IF($A73="","",Data!I4)
+PCR!F73	formula	=IF($A73="","",Data!J4&"")
+PCR!G73	formula	=IF($A73<>"□","",IF(Data!L4="","",Data!L4))
+PCR!H73	formula	=IF(OR($A73<>"□",G73=""),"",MAX(5,ROUNDUP(G73/1000*5,0)))
+PCR!I73	formula	=IF($A73="""","Duplicate: the same PCR as the row of the same color (one tube is enough)","")
+PCR!J73	formula	=IF($A73="","",Data!J4&"|"&Data!H4&"|"&Data!I4)
+PCR!K73	formula	=IF($J73="","",IF(COUNTIF($J$71:$J$82,$J73)<=1,"",MATCH($J73,$J$71:$J$82,0)))
+PCR!A74	formula	=IF(OR(Data!H5="",RE!$F$17<>"PCR"),"",IF(SUMPRODUCT((Data!$J$2:$J5&"|"&Data!$H$2:$H5&"|"&Data!$I$2:$I5=Data!J5&"|"&Data!H5&"|"&Data!I5)*1)>1,"""","□"))
+PCR!B74	formula	=IF($A74="","",Data!C5)
+PCR!C74	formula	=IF($A74="","",Data!G5&"")
+PCR!D74	formula	=IF($A74="","",Data!H5)
+PCR!E74	formula	=IF($A74="","",Data!I5)
+PCR!F74	formula	=IF($A74="","",Data!J5&"")
+PCR!G74	formula	=IF($A74<>"□","",IF(Data!L5="","",Data!L5))
+PCR!H74	formula	=IF(OR($A74<>"□",G74=""),"",MAX(5,ROUNDUP(G74/1000*5,0)))
+PCR!I74	formula	=IF($A74="""","Duplicate: the same PCR as the row of the same color (one tube is enough)","")
+PCR!J74	formula	=IF($A74="","",Data!J5&"|"&Data!H5&"|"&Data!I5)
+PCR!K74	formula	=IF($J74="","",IF(COUNTIF($J$71:$J$82,$J74)<=1,"",MATCH($J74,$J$71:$J$82,0)))
+PCR!A75	formula	=IF(OR(Data!H6="",RE!$F$18<>"PCR"),"",IF(SUMPRODUCT((Data!$J$2:$J6&"|"&Data!$H$2:$H6&"|"&Data!$I$2:$I6=Data!J6&"|"&Data!H6&"|"&Data!I6)*1)>1,"""","□"))
+PCR!B75	formula	=IF($A75="","",Data!C6)
+PCR!C75	formula	=IF($A75="","",Data!G6&"")
+PCR!D75	formula	=IF($A75="","",Data!H6)
+PCR!E75	formula	=IF($A75="","",Data!I6)
+PCR!F75	formula	=IF($A75="","",Data!J6&"")
+PCR!G75	formula	=IF($A75<>"□","",IF(Data!L6="","",Data!L6))
+PCR!H75	formula	=IF(OR($A75<>"□",G75=""),"",MAX(5,ROUNDUP(G75/1000*5,0)))
+PCR!I75	formula	=IF($A75="""","Duplicate: the same PCR as the row of the same color (one tube is enough)","")
+PCR!J75	formula	=IF($A75="","",Data!J6&"|"&Data!H6&"|"&Data!I6)
+PCR!K75	formula	=IF($J75="","",IF(COUNTIF($J$71:$J$82,$J75)<=1,"",MATCH($J75,$J$71:$J$82,0)))
+PCR!A76	formula	=IF(OR(Data!H7="",RE!$F$19<>"PCR"),"",IF(SUMPRODUCT((Data!$J$2:$J7&"|"&Data!$H$2:$H7&"|"&Data!$I$2:$I7=Data!J7&"|"&Data!H7&"|"&Data!I7)*1)>1,"""","□"))
+PCR!B76	formula	=IF($A76="","",Data!C7)
+PCR!C76	formula	=IF($A76="","",Data!G7&"")
+PCR!D76	formula	=IF($A76="","",Data!H7)
+PCR!E76	formula	=IF($A76="","",Data!I7)
+PCR!F76	formula	=IF($A76="","",Data!J7&"")
+PCR!G76	formula	=IF($A76<>"□","",IF(Data!L7="","",Data!L7))
+PCR!H76	formula	=IF(OR($A76<>"□",G76=""),"",MAX(5,ROUNDUP(G76/1000*5,0)))
+PCR!I76	formula	=IF($A76="""","Duplicate: the same PCR as the row of the same color (one tube is enough)","")
+PCR!J76	formula	=IF($A76="","",Data!J7&"|"&Data!H7&"|"&Data!I7)
+PCR!K76	formula	=IF($J76="","",IF(COUNTIF($J$71:$J$82,$J76)<=1,"",MATCH($J76,$J$71:$J$82,0)))
+PCR!A77	formula	=IF(OR(Data!H8="",RE!$F$20<>"PCR"),"",IF(SUMPRODUCT((Data!$J$2:$J8&"|"&Data!$H$2:$H8&"|"&Data!$I$2:$I8=Data!J8&"|"&Data!H8&"|"&Data!I8)*1)>1,"""","□"))
+PCR!B77	formula	=IF($A77="","",Data!C8)
+PCR!C77	formula	=IF($A77="","",Data!G8&"")
+PCR!D77	formula	=IF($A77="","",Data!H8)
+PCR!E77	formula	=IF($A77="","",Data!I8)
+PCR!F77	formula	=IF($A77="","",Data!J8&"")
+PCR!G77	formula	=IF($A77<>"□","",IF(Data!L8="","",Data!L8))
+PCR!H77	formula	=IF(OR($A77<>"□",G77=""),"",MAX(5,ROUNDUP(G77/1000*5,0)))
+PCR!I77	formula	=IF($A77="""","Duplicate: the same PCR as the row of the same color (one tube is enough)","")
+PCR!J77	formula	=IF($A77="","",Data!J8&"|"&Data!H8&"|"&Data!I8)
+PCR!K77	formula	=IF($J77="","",IF(COUNTIF($J$71:$J$82,$J77)<=1,"",MATCH($J77,$J$71:$J$82,0)))
+PCR!A78	formula	=IF(OR(Data!H9="",RE!$F$21<>"PCR"),"",IF(SUMPRODUCT((Data!$J$2:$J9&"|"&Data!$H$2:$H9&"|"&Data!$I$2:$I9=Data!J9&"|"&Data!H9&"|"&Data!I9)*1)>1,"""","□"))
+PCR!B78	formula	=IF($A78="","",Data!C9)
+PCR!C78	formula	=IF($A78="","",Data!G9&"")
+PCR!D78	formula	=IF($A78="","",Data!H9)
+PCR!E78	formula	=IF($A78="","",Data!I9)
+PCR!F78	formula	=IF($A78="","",Data!J9&"")
+PCR!G78	formula	=IF($A78<>"□","",IF(Data!L9="","",Data!L9))
+PCR!H78	formula	=IF(OR($A78<>"□",G78=""),"",MAX(5,ROUNDUP(G78/1000*5,0)))
+PCR!I78	formula	=IF($A78="""","Duplicate: the same PCR as the row of the same color (one tube is enough)","")
+PCR!J78	formula	=IF($A78="","",Data!J9&"|"&Data!H9&"|"&Data!I9)
+PCR!K78	formula	=IF($J78="","",IF(COUNTIF($J$71:$J$82,$J78)<=1,"",MATCH($J78,$J$71:$J$82,0)))
+PCR!A79	formula	=IF(OR(Data!H10="",RE!$F$22<>"PCR"),"",IF(SUMPRODUCT((Data!$J$2:$J10&"|"&Data!$H$2:$H10&"|"&Data!$I$2:$I10=Data!J10&"|"&Data!H10&"|"&Data!I10)*1)>1,"""","□"))
+PCR!B79	formula	=IF($A79="","",Data!C10)
+PCR!C79	formula	=IF($A79="","",Data!G10&"")
+PCR!D79	formula	=IF($A79="","",Data!H10)
+PCR!E79	formula	=IF($A79="","",Data!I10)
+PCR!F79	formula	=IF($A79="","",Data!J10&"")
+PCR!G79	formula	=IF($A79<>"□","",IF(Data!L10="","",Data!L10))
+PCR!H79	formula	=IF(OR($A79<>"□",G79=""),"",MAX(5,ROUNDUP(G79/1000*5,0)))
+PCR!I79	formula	=IF($A79="""","Duplicate: the same PCR as the row of the same color (one tube is enough)","")
+PCR!J79	formula	=IF($A79="","",Data!J10&"|"&Data!H10&"|"&Data!I10)
+PCR!K79	formula	=IF($J79="","",IF(COUNTIF($J$71:$J$82,$J79)<=1,"",MATCH($J79,$J$71:$J$82,0)))
+PCR!A80	formula	=IF(OR(Data!H11="",RE!$F$23<>"PCR"),"",IF(SUMPRODUCT((Data!$J$2:$J11&"|"&Data!$H$2:$H11&"|"&Data!$I$2:$I11=Data!J11&"|"&Data!H11&"|"&Data!I11)*1)>1,"""","□"))
+PCR!B80	formula	=IF($A80="","",Data!C11)
+PCR!C80	formula	=IF($A80="","",Data!G11&"")
+PCR!D80	formula	=IF($A80="","",Data!H11)
+PCR!E80	formula	=IF($A80="","",Data!I11)
+PCR!F80	formula	=IF($A80="","",Data!J11&"")
+PCR!G80	formula	=IF($A80<>"□","",IF(Data!L11="","",Data!L11))
+PCR!H80	formula	=IF(OR($A80<>"□",G80=""),"",MAX(5,ROUNDUP(G80/1000*5,0)))
+PCR!I80	formula	=IF($A80="""","Duplicate: the same PCR as the row of the same color (one tube is enough)","")
+PCR!J80	formula	=IF($A80="","",Data!J11&"|"&Data!H11&"|"&Data!I11)
+PCR!K80	formula	=IF($J80="","",IF(COUNTIF($J$71:$J$82,$J80)<=1,"",MATCH($J80,$J$71:$J$82,0)))
+PCR!A81	formula	=IF(OR(Data!H12="",RE!$F$24<>"PCR"),"",IF(SUMPRODUCT((Data!$J$2:$J12&"|"&Data!$H$2:$H12&"|"&Data!$I$2:$I12=Data!J12&"|"&Data!H12&"|"&Data!I12)*1)>1,"""","□"))
+PCR!B81	formula	=IF($A81="","",Data!C12)
+PCR!C81	formula	=IF($A81="","",Data!G12&"")
+PCR!D81	formula	=IF($A81="","",Data!H12)
+PCR!E81	formula	=IF($A81="","",Data!I12)
+PCR!F81	formula	=IF($A81="","",Data!J12&"")
+PCR!G81	formula	=IF($A81<>"□","",IF(Data!L12="","",Data!L12))
+PCR!H81	formula	=IF(OR($A81<>"□",G81=""),"",MAX(5,ROUNDUP(G81/1000*5,0)))
+PCR!I81	formula	=IF($A81="""","Duplicate: the same PCR as the row of the same color (one tube is enough)","")
+PCR!J81	formula	=IF($A81="","",Data!J12&"|"&Data!H12&"|"&Data!I12)
+PCR!K81	formula	=IF($J81="","",IF(COUNTIF($J$71:$J$82,$J81)<=1,"",MATCH($J81,$J$71:$J$82,0)))
+PCR!A82	formula	=IF(OR(Data!H13="",RE!$F$25<>"PCR"),"",IF(SUMPRODUCT((Data!$J$2:$J13&"|"&Data!$H$2:$H13&"|"&Data!$I$2:$I13=Data!J13&"|"&Data!H13&"|"&Data!I13)*1)>1,"""","□"))
+PCR!B82	formula	=IF($A82="","",Data!C13)
+PCR!C82	formula	=IF($A82="","",Data!G13&"")
+PCR!D82	formula	=IF($A82="","",Data!H13)
+PCR!E82	formula	=IF($A82="","",Data!I13)
+PCR!F82	formula	=IF($A82="","",Data!J13&"")
+PCR!G82	formula	=IF($A82<>"□","",IF(Data!L13="","",Data!L13))
+PCR!H82	formula	=IF(OR($A82<>"□",G82=""),"",MAX(5,ROUNDUP(G82/1000*5,0)))
+PCR!I82	formula	=IF($A82="""","Duplicate: the same PCR as the row of the same color (one tube is enough)","")
+PCR!J82	formula	=IF($A82="","",Data!J13&"|"&Data!H13&"|"&Data!I13)
+PCR!K82	formula	=IF($J82="","",IF(COUNTIF($J$71:$J$82,$J82)<=1,"",MATCH($J82,$J$71:$J$82,0)))
+PCR!A71:I82	cf	expression|$K71=1|1
+PCR!A71:I82	cf	expression|$K71=2|2
+PCR!A71:I82	cf	expression|$K71=3|3
+PCR!A71:I82	cf	expression|$K71=4|4
+PCR!A71:I82	cf	expression|$K71=5|5
+PCR!A71:I82	cf	expression|$K71=6|6
+PCR!A71:I82	cf	expression|$K71=7|7
+PCR!A71:I82	cf	expression|$K71=8|8
+PCR!A71:I82	cf	expression|$K71=9|9
+PCR!A71:I82	cf	expression|$K71=10|10
+PCR!A71:I82	cf	expression|$K71=11|11
+PCR!A71:I82	cf	expression|$K71=12|12
+PCR!A71:I82	cf	expression|$A71=""""|13
 HiFi!A1	formula	=TODAY()
 HiFi!A1	numfmt	mm-dd-yy
 HiFi!B1	value	Insert : backbone ratio = 2 : 1
@@ -642,7 +797,7 @@ HiFi!I9	formula	=H9/2
 HiFi!I9	numfmt	0.00
 HiFi!J9	value	1
 HiFi!J9	numfmt	0.00
-HiFi!L9	formula	=IF(A9>0,A9,ROW(A9)-ROW($A$8))
+HiFi!L9	formula	=IF(A9>0,A9,ROW(A9)-ROW($A$8)+100)
 HiFi!M9	formula	=C9>0
 HiFi!M9	numfmt	0.00
 HiFi!A10	formula	=IF(AND(Data!B3<>"",Data!C3=""),A9,Data!C3)
@@ -659,7 +814,7 @@ HiFi!I10	formula	=H10/2
 HiFi!I10	numfmt	0.00
 HiFi!J10	value	1
 HiFi!J10	numfmt	0.00
-HiFi!L10	formula	=IF(A10>0,A10,ROW(A10)-ROW($A$8))
+HiFi!L10	formula	=IF(A10>0,A10,ROW(A10)-ROW($A$8)+100)
 HiFi!M10	formula	=C10>0
 HiFi!M10	numfmt	0.00
 HiFi!A11	formula	=IF(AND(Data!B4<>"",Data!C4=""),A10,Data!C4)
@@ -676,7 +831,7 @@ HiFi!I11	formula	=H11/2
 HiFi!I11	numfmt	0.00
 HiFi!J11	value	1
 HiFi!J11	numfmt	0.00
-HiFi!L11	formula	=IF(A11>0,A11,ROW(A11)-ROW($A$8))
+HiFi!L11	formula	=IF(A11>0,A11,ROW(A11)-ROW($A$8)+100)
 HiFi!M11	formula	=C11>0
 HiFi!M11	numfmt	0.00
 HiFi!A12	formula	=IF(AND(Data!B5<>"",Data!C5=""),A11,Data!C5)
@@ -693,7 +848,7 @@ HiFi!I12	formula	=H12/2
 HiFi!I12	numfmt	0.00
 HiFi!J12	value	1
 HiFi!J12	numfmt	0.00
-HiFi!L12	formula	=IF(A12>0,A12,ROW(A12)-ROW($A$8))
+HiFi!L12	formula	=IF(A12>0,A12,ROW(A12)-ROW($A$8)+100)
 HiFi!M12	formula	=C12>0
 HiFi!M12	numfmt	0.00
 HiFi!A13	formula	=IF(AND(Data!B6<>"",Data!C6=""),A12,Data!C6)
@@ -710,7 +865,7 @@ HiFi!I13	formula	=H13/2
 HiFi!I13	numfmt	0.00
 HiFi!J13	value	1
 HiFi!J13	numfmt	0.00
-HiFi!L13	formula	=IF(A13>0,A13,ROW(A13)-ROW($A$8))
+HiFi!L13	formula	=IF(A13>0,A13,ROW(A13)-ROW($A$8)+100)
 HiFi!M13	formula	=C13>0
 HiFi!M13	numfmt	0.00
 HiFi!A14	formula	=IF(AND(Data!B7<>"",Data!C7=""),A13,Data!C7)
@@ -727,7 +882,7 @@ HiFi!I14	formula	=H14/2
 HiFi!I14	numfmt	0.00
 HiFi!J14	value	1
 HiFi!J14	numfmt	0.00
-HiFi!L14	formula	=IF(A14>0,A14,ROW(A14)-ROW($A$8))
+HiFi!L14	formula	=IF(A14>0,A14,ROW(A14)-ROW($A$8)+100)
 HiFi!M14	formula	=C14>0
 HiFi!M14	numfmt	0.00
 HiFi!A15	formula	=IF(AND(Data!B8<>"",Data!C8=""),A14,Data!C8)
@@ -744,7 +899,7 @@ HiFi!I15	formula	=H15/2
 HiFi!I15	numfmt	0.00
 HiFi!J15	value	1
 HiFi!J15	numfmt	0.00
-HiFi!L15	formula	=IF(A15>0,A15,ROW(A15)-ROW($A$8))
+HiFi!L15	formula	=IF(A15>0,A15,ROW(A15)-ROW($A$8)+100)
 HiFi!M15	formula	=C15>0
 HiFi!M15	numfmt	0.00
 HiFi!A16	formula	=IF(AND(Data!B9<>"",Data!C9=""),A15,Data!C9)
@@ -761,7 +916,7 @@ HiFi!I16	formula	=H16/2
 HiFi!I16	numfmt	0.00
 HiFi!J16	value	1
 HiFi!J16	numfmt	0.00
-HiFi!L16	formula	=IF(A16>0,A16,ROW(A16)-ROW($A$8))
+HiFi!L16	formula	=IF(A16>0,A16,ROW(A16)-ROW($A$8)+100)
 HiFi!M16	formula	=C16>0
 HiFi!M16	numfmt	0.00
 HiFi!A17	formula	=IF(AND(Data!B10<>"",Data!C10=""),A16,Data!C10)
@@ -778,7 +933,7 @@ HiFi!I17	formula	=H17/2
 HiFi!I17	numfmt	0.00
 HiFi!J17	value	1
 HiFi!J17	numfmt	0.00
-HiFi!L17	formula	=IF(A17>0,A17,ROW(A17)-ROW($A$8))
+HiFi!L17	formula	=IF(A17>0,A17,ROW(A17)-ROW($A$8)+100)
 HiFi!M17	formula	=C17>0
 HiFi!M17	numfmt	0.00
 HiFi!A18	formula	=IF(AND(Data!B11<>"",Data!C11=""),A17,Data!C11)
@@ -795,7 +950,7 @@ HiFi!I18	formula	=H18/2
 HiFi!I18	numfmt	0.00
 HiFi!J18	value	1
 HiFi!J18	numfmt	0.00
-HiFi!L18	formula	=IF(A18>0,A18,ROW(A18)-ROW($A$8))
+HiFi!L18	formula	=IF(A18>0,A18,ROW(A18)-ROW($A$8)+100)
 HiFi!M18	formula	=C18>0
 HiFi!M18	numfmt	0.00
 HiFi!A19	formula	=IF(AND(Data!B12<>"",Data!C12=""),A18,Data!C12)
@@ -812,7 +967,7 @@ HiFi!I19	formula	=H19/2
 HiFi!I19	numfmt	0.00
 HiFi!J19	value	1
 HiFi!J19	numfmt	0.00
-HiFi!L19	formula	=IF(A19>0,A19,ROW(A19)-ROW($A$8))
+HiFi!L19	formula	=IF(A19>0,A19,ROW(A19)-ROW($A$8)+100)
 HiFi!M19	formula	=C19>0
 HiFi!M19	numfmt	0.00
 HiFi!A20	formula	=IF(AND(Data!B13<>"",Data!C13=""),A19,Data!C13)
@@ -829,7 +984,7 @@ HiFi!I20	formula	=H20/2
 HiFi!I20	numfmt	0.00
 HiFi!J20	value	1
 HiFi!J20	numfmt	0.00
-HiFi!L20	formula	=IF(A20>0,A20,ROW(A20)-ROW($A$8))
+HiFi!L20	formula	=IF(A20>0,A20,ROW(A20)-ROW($A$8)+100)
 HiFi!M20	formula	=C20>0
 HiFi!M20	numfmt	0.00
 HiFi!B22	value	Backbone fragments

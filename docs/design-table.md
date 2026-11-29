@@ -50,7 +50,10 @@ empty cell.
 
 The `RE` sheet looks `re1` up in the `RElist` sheet. If it is there, the backbone
 is digested. If it is not, the backbone is taken to be prepared by PCR and the row
-is marked `PCR` there. `make_protocol.py` warns for a name that is not in the
+is marked `PCR` there, and it appears in the backbone list of the `PCR` sheet:
+`re1` and `re2` are its two primers, `backbone` its template and `backbone_length`
+the length of the PCR product, which can set the extension time when it is the
+longest product. `make_protocol.py` warns for a name that is not in the
 sheet, since a mistyped enzyme looks the same as a primer name.
 
 ## A CSV file
@@ -94,6 +97,10 @@ spelling of its table. Without it,
 a sheet with one block uses that block, and a sheet with several stops and lists
 them. The headings in columns J, M, N and O are checked, because the sheets read
 those columns by position; a different heading gives a `WARN`.
+
+If two blocks of the sheet carry the same Project No., the run stops and names the
+header rows of both. Give one of them a Project No. of its own, or copy the block
+you want to a sheet of its own and pass `--sheet`, then run again.
 
 ## Rows without a Sub. No.
 

@@ -32,12 +32,13 @@ all four cells filled and nothing to the right of column D.
 
 ## Conditional formats in `Data`
 
-Rows 2 to 4 of `Data` in the HiFi template carry four conditional formats that change only the look of
-the cells: rows without a `Sub. No.`, GGA rows (the columns a GGA row does not use),
-rows where column W holds a value (yellow), and `R2:R4` when `template` (column O)
-does not begin with `V`, an identifier prefix of the author's laboratory. Delete
-a rule (Home, Conditional Formatting, Manage Rules) or edit the letter if it does
-not suit you.
+Rows 2 to 4 of `Data` in the HiFi template carry three conditional formats that change only the look of
+the cells: rows without a `Sub. No.`, GGA rows (the columns a GGA row does not use)
+and rows where column W holds a value (yellow). Delete a rule (Home, Conditional
+Formatting, Manage Rules) if it does not suit you.
+
+In `PCR`, rows 71 to 82 (the backbone list) are coloured by the template and
+primer pair they share, so that the rows of one tube have one colour.
 
 ## What the build keeps and sets
 
